@@ -67,6 +67,6 @@
     { "name": "Instagram", "icon": "instagram", "url": "https://instagram.com/toshtem1rov__b" },
     { "name": "GitHub", "icon": "github", "url": "https://github.com/wcoder077" },
     { "name": "Telegram", "icon": "telegram", "url": "https://t.me/toshtem1rov_b" },
-    { "name": "Email", "icon": "email", "url": null }
+    { "name": "Email", "icon": "email", "url": "mailto:wcoder077@gmail.com" }
   ]
 }
