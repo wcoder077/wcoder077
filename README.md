@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Stats: 173 commits, 2 PRs, 0 issues, 0 stars, 15 repos"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages: Python 45%, SCSS 20%, HTML 16%, JavaScript 12%, CSS 7%, Other &lt;1%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Stats: 174 commits, 2 PRs, 0 issues, 0 stars, 16 repos"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages: Python 44%, SCSS 19%, HTML 15%, JavaScript 15%, CSS 7%, Other &lt;1%"></picture>
 </p>
 
 <p align="center">
