@@ -15,12 +15,16 @@ const THEMES = {
   light: {
     card: '#FBF3EC', border: '#EAD3CC', text: '#1E0B0C', muted: '#7A5E5A', accentText: '#C91016',
     levels: ['#F1E2DD', '#F7C6BF', '#F08A80', '#E1141A', '#9A0B10'],
+    // Photo tones from black to white: dark pixels are the strong squares on the light card.
+    face: ['#3D0407', '#7A090E', '#B51016', '#E1141A', '#F0706A', '#F7B5AD', '#F8D6CE'],
     languages: ['#E1141A', '#1E0B0C', '#F08A80', '#7A5E5A', '#9A0B10', '#E3B9B1'],
     tile: '#F6E8E1', iconContrast: 1.9, highlight: '#1E0B0C', sweep: '#FFFFFF',
   },
   dark: {
     card: '#140A0B', border: '#2E1A1C', text: '#FBF3EC', muted: '#A98F8B', accentText: '#FF5A5E',
     levels: ['#24100F', '#5A0D12', '#9A1218', '#E1141A', '#FF5A5E'],
+    // Photo tones from black to white: bright pixels are the strong squares on the dark card.
+    face: ['#3A0A0D', '#5E0D12', '#8E1116', '#C2141A', '#EE2C30', '#FF7A78', '#FFD2CC'],
     languages: ['#E1141A', '#FBF3EC', '#FF8F8A', '#A98F8B', '#9A1218', '#5A2A2C'],
     tile: '#1F1011', iconContrast: 4.5, highlight: '#FBF3EC', sweep: '#FFD9D6',
   },
@@ -191,9 +195,14 @@ function icon(slug, x, y, size, theme) {
 // ---------------------------------------------------------------- photo
 
 const PHOTO = 360;
+const GRID = 60;
+const FINE = 6; // work at 6x the grid, then average
+const SHADES = 18;
 
-// The photo as a data URI, cropped to a square. config.avatar.crop {x, y, size} is measured in photo widths.
-async function readPhoto({ file, crop }) {
+// The photo as a GRID x GRID list of cells with a tone from 0 (black) to 1 (white).
+// config.avatar.crop {x, y, size} and config.avatar.outline [[x, y], ...] are measured in photo widths.
+// Cells outside the outline are background; without an outline the whole square is drawn.
+async function readPhoto({ file, crop, outline }) {
   let input;
   try {
     input = await readFile(here(file));
@@ -202,17 +211,41 @@ async function readPhoto({ file, crop }) {
     console.warn(`profile/${file} is missing: the header is drawn without a photo.`);
     return null;
   }
-  const { data: upright, info } = await sharp(input).rotate().toBuffer({ resolveWithObject: true });
+  const { data: upright, info } = await sharp(input).rotate().flatten({ background: '#ffffff' }).toBuffer({ resolveWithObject: true });
   const W = info.width;
   const size = Math.round(Math.min((crop?.size ?? 1) * W, W, info.height));
   const left = Math.round(clamp((crop?.x ?? 0) * W, 0, W - size));
   const top = Math.round(clamp((crop?.y ?? 0) * W, 0, info.height - size));
-  const jpeg = await sharp(upright)
-    .extract({ left, top, width: size, height: size })
-    .resize(PHOTO * 2, PHOTO * 2)
-    .jpeg({ quality: 82, mozjpeg: true })
-    .toBuffer();
-  return `data:image/jpeg;base64,${jpeg.toString('base64')}`;
+  const n = GRID * FINE;
+  const square = await sharp(upright).extract({ left, top, width: size, height: size }).resize(n, n).greyscale().png().toBuffer();
+  // A wide unsharp mask lifts the eyes, nose and lips so they survive the small grid.
+  const grey = await sharp(square).sharpen({ sigma: 5, m1: 0.6, m2: 0.6, x1: 0, y2: 60, y3: 60 }).extractChannel(0).raw().toBuffer();
+
+  const corners = [[left, top], [left + size, top], [left + size, top + size], [left, top + size]].map((p) => p.map((v) => v / W));
+  const points = (outline ?? corners).map(([x, y]) => `${r(((x * W - left) / size) * n)},${r(((y * W - top) / size) * n)}`).join(' ');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}"><rect width="100%" height="100%"/><polygon points="${points}" fill="#fff"/></svg>`;
+  const mask = await sharp(Buffer.from(svg)).removeAlpha().extractChannel(0).raw().toBuffer();
+
+  const cells = [];
+  for (let gy = 0; gy < GRID; gy++) {
+    for (let gx = 0; gx < GRID; gx++) {
+      let sum = 0;
+      let count = 0;
+      for (let y = gy * FINE; y < (gy + 1) * FINE; y++) {
+        for (let x = gx * FINE; x < (gx + 1) * FINE; x++) {
+          if (mask[y * n + x] < 128) continue;
+          sum += grey[y * n + x];
+          count++;
+        }
+      }
+      if (count >= (FINE * FINE) / 2) cells.push({ gx, gy, v: sum / count });
+    }
+  }
+  const sorted = cells.map((c) => c.v).sort((a, b) => a - b);
+  const lo = sorted[Math.floor(sorted.length * 0.01)];
+  const hi = sorted[Math.floor(sorted.length * 0.99)];
+  for (const c of cells) c.tone = Math.round(clamp((c.v - lo) / (hi - lo || 1), 0, 1) ** 0.85 * (SHADES - 1)) / (SHADES - 1);
+  return cells;
 }
 
 // ---------------------------------------------------------------- pixel font
@@ -247,18 +280,22 @@ function header(t) {
   const c = new Card(1280, 420, t, `${config.name} (${config.title}). ${config.role.join('. ')}. ${config.location}`, 14);
   const rand = random(config.username);
 
-  // Squares cover the photo at the start of each loop, then fade away diagonally.
-  if (photo) {
-    c.defs.push(`<clipPath id="photo"><rect x="32" y="30" width="${PHOTO}" height="${PHOTO}" rx="12"/></clipPath>`);
-    c.add(`<g clip-path="url(#photo)"><image class="fade" x="32" y="30" width="${PHOTO}" height="${PHOTO}" href="${photo}"/></g>`);
-    const step = PHOTO / 20;
-    const cover = [];
-    for (let i = 0; i < 400; i++) {
-      const [gx, gy] = [i % 20, Math.floor(i / 20)];
-      cover.push({ x: 32 + gx * step, y: 30 + gy * step, fill: t.levels[Math.floor(rand() ** 1.6 * 5)], delay: 0.2 + (gx + gy) * 0.06 });
-    }
-    c.squares(cover, step * 0.9, { cls: 'noise' });
+  const pitch = PHOTO / GRID;
+  const face = new Map(photo?.map((p) => [p.gy * GRID + p.gx, p.tone]));
+  const shade = (tone) => {
+    const at = tone * (t.face.length - 1);
+    const i = Math.min(Math.floor(at), t.face.length - 2);
+    return mix(t.face[i], t.face[i + 1], at - i);
+  };
+  const empty = [];
+  const portrait = [];
+  for (let i = 0; i < GRID * GRID; i++) {
+    const [gx, gy] = [i % GRID, Math.floor(i / GRID)];
+    const at = { x: 32 + gx * pitch, y: 30 + gy * pitch };
+    if (face.has(i)) portrait.push({ ...at, fill: shade(face.get(i)), delay: Math.floor((gx + gy) / 4) * 0.08 });
+    else empty.push({ ...at, fill: t.levels[0] });
   }
+  c.squares(empty, pitch * 0.86).squares(portrait, pitch * 0.9);
 
   const letters = [...config.title.toUpperCase()].map((ch) => (GLYPHS[ch] ?? GLYPHS[' ']).split(' '));
   const cols = letters.length * 6 - 1 + 4;
