@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Stats: 174 commits, 2 PRs, 0 issues, 0 stars, 16 repos"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Stats: 175 commits, 2 PRs, 0 issues, 0 stars, 16 repos"></picture>
   <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages: Python 44%, SCSS 19%, HTML 15%, JavaScript 15%, CSS 7%, Other &lt;1%"></picture>
 </p>
 
@@ -39,7 +39,7 @@
   <a href="https://instagram.com/toshtem1rov__b"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-instagram-dark.svg"><img src="profile/cards/link-instagram-light.svg" width="23%" alt="Instagram"></picture></a>
   <a href="https://github.com/wcoder077"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-github-dark.svg"><img src="profile/cards/link-github-light.svg" width="23%" alt="GitHub"></picture></a>
   <a href="https://t.me/toshtem1rov_b"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-telegram-dark.svg"><img src="profile/cards/link-telegram-light.svg" width="23%" alt="Telegram"></picture></a>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-email-dark.svg"><img src="profile/cards/link-email-light.svg" width="23%" alt="Email"></picture>
+  <a href="mailto:wcoder077@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-email-dark.svg"><img src="profile/cards/link-email-light.svg" width="23%" alt="Email"></picture></a>
 </p>
 
 <p align="center">
