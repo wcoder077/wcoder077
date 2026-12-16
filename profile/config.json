@@ -1,0 +1,71 @@
+{
+  "username": "wcoder077",
+  "name": "Begzodjon",
+  "title": "wcoder077",
+  "role": ["Full stack developer", "React, Next.js · Node.js, Express · Python, Django"],
+  "location": "Tashkent, Uzbekistan",
+  "avatar": {
+    "file": "avatar.jpg",
+    "crop": { "x": 0.141, "y": 0.065, "size": 0.708 }
+  },
+  "about": [
+    { "message": "building Satriva", "date": "now" },
+    { "message": "built REST APIs with Django and PostgreSQL", "date": "2026" },
+    { "message": "shipped Telegram bots with Python and aiogram", "date": "2026" },
+    { "message": "started coding with HTML, CSS and JavaScript", "date": "2024" }
+  ],
+  "stack": [
+    { "name": "JavaScript", "icon": "javascript" },
+    { "name": "React", "icon": "react" },
+    { "name": "Next.js", "icon": "nextdotjs" },
+    { "name": "HTML", "icon": "html5" },
+    { "name": "SCSS", "icon": "sass" },
+    { "name": "Tailwind CSS", "icon": "tailwindcss" },
+    { "name": "Node.js", "icon": "nodedotjs" },
+    { "name": "Express", "icon": "express" },
+    { "name": "Python", "icon": "python" },
+    { "name": "Django", "icon": "django" },
+    { "name": "Firebase", "icon": "firebase" },
+    { "name": "Supabase", "icon": "supabase" },
+    { "name": "PostgreSQL", "icon": "postgresql" },
+    { "name": "SQLite", "icon": "sqlite" },
+    { "name": "Git", "icon": "git" },
+    { "name": "Linux", "icon": "linux" }
+  ],
+  "projects": [
+    {
+      "name": "satriva",
+      "link": "https://satriva.vercel.app",
+      "description": "A quiet place to read and write, with document import and export",
+      "language": "TypeScript",
+      "tags": ["react", "fastapi", "postgresql"]
+    },
+    {
+      "name": "Note-Pro",
+      "link": "https://github.com/wcoder077/Note-Pro",
+      "description": "Django notes app with sign-up, editing and a trash you can restore from",
+      "language": "HTML",
+      "tags": ["django", "python", "notes"]
+    },
+    {
+      "name": "smart-shop",
+      "link": null,
+      "description": "Django phone shop with a product catalogue, photos and user profiles",
+      "language": "Python",
+      "tags": ["django", "shop"]
+    },
+    {
+      "name": "Murojaat-bot",
+      "link": "https://github.com/wcoder077/Murojaat-bot",
+      "description": "Telegram bot for collecting user appeals",
+      "language": "Python",
+      "tags": ["telegram", "bot", "aiogram"]
+    }
+  ],
+  "links": [
+    { "name": "Instagram", "icon": "instagram", "url": "https://instagram.com/toshtem1rov__b" },
+    { "name": "GitHub", "icon": "github", "url": "https://github.com/wcoder077" },
+    { "name": "Telegram", "icon": "telegram", "url": "https://t.me/toshtem1rov_b" },
+    { "name": "Email", "icon": "email", "url": null }
+  ]
+}
